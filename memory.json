@@ -1,0 +1,18 @@
+[
+    {
+        "role": "system",
+        "content": "You are a helpful local AI assistant."
+    },
+    {
+        "role": "user",
+        "content": "hlo"
+    },
+    {
+        "role": "assistant",
+        "content": "Hlo! What's on your mind today? Need help with something about Arduino or fire detection system?"
+    },
+    {
+        "role": "user",
+        "content": "todays latest news"
+    }
+]
