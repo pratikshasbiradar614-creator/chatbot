@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratiksha AI — Interactive Learning Notebook</title>
+<style>
+  :root{
+    --bg:#0f1117;
+    --bg-soft:#161923;
+    --card:#1b1f2b;
+    --card-hover:#212637;
+    --border:#2a2f3f;
+    --text:#e7e9ee;
+    --text-dim:#9aa1b4;
+    --accent:#3B82F6;
+    --accent2:#8f6dff;
+    --accent3:#3ddc97;
+    --warn:#ffb454;
+    --danger:#ff6b6b;
+    --radius:16px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(1200px 600px at 10% -10%, #16234a 0%, var(--bg) 45%) fixed,
+                radial-gradient(1000px 500px at 100% 0%, #2a1f3a 0%, var(--bg) 50%) fixed,
+                var(--bg);
+    color:var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.65;
+    scroll-behavior:smooth;
+  }
+  a{color:var(--accent);}
+
+  #progress-bar{
+    position:fixed; top:0; left:0; height:4px; width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+    z-index:1000; transition:width .1s ease-out;
+  }
+
+  .layout{ display:flex; min-height:100vh; }
+  nav.sidebar{
+    width:260px; flex-shrink:0;
+    background:var(--bg-soft);
+    border-right:1px solid var(--border);
+    padding:24px 16px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  nav.sidebar .brand{
+    font-weight:800; font-size:1.05rem; margin-bottom:6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  nav.sidebar .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent3);box-shadow:0 0 12px var(--accent3);}
+  nav.sidebar .sub{color:var(--text-dim); font-size:.8rem; margin-bottom:22px;}
+  nav.sidebar ul{list-style:none; margin:0; padding:0;}
+  nav.sidebar li{margin-bottom:4px;}
+  nav.sidebar a.navlink{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:10px;
+    color:var(--text-dim); text-decoration:none; font-size:.88rem;
+    transition:all .15s ease;
+    border:1px solid transparent;
+  }
+  nav.sidebar a.navlink .num{
+    width:20px;height:20px;border-radius:50%;background:var(--card);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:.7rem; color:var(--text-dim); flex-shrink:0;
+  }
+  nav.sidebar a.navlink:hover{ background:var(--card-hover); color:var(--text); }
+  nav.sidebar a.navlink.active{
+    background:linear-gradient(90deg, rgba(59,130,246,.18), rgba(143,109,255,.10));
+    color:#fff; border-color:rgba(59,130,246,.35);
+  }
+  nav.sidebar a.navlink.active .num{ background:var(--accent); color:#fff; }
+
+  main{ flex:1; min-width:0; padding:0; }
+  .hero{
+    padding:70px 60px 50px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(59,130,246,.08), transparent);
+  }
+  .hero h1{
+    font-size:2.4rem; margin:0 0 12px; font-weight:800;
+    background:linear-gradient(90deg,#fff,#bcd0ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.tag{ color:var(--text-dim); font-size:1.05rem; max-width:780px; margin:0 0 20px;}
+  .badges{ display:flex; gap:10px; flex-wrap:wrap; }
+  .badge{
+    padding:6px 14px; border-radius:999px; font-size:.78rem; font-weight:600;
+    background:var(--card); border:1px solid var(--border); color:var(--text-dim);
+  }
+  .badge.a{color:#bcd0ff; border-color:rgba(59,130,246,.4);}
+  .badge.b{color:#d4c4ff; border-color:rgba(143,109,255,.4);}
+  .badge.c{color:#b8f5da; border-color:rgba(61,220,151,.4);}
+
+  section{ padding:56px 60px; border-bottom:1px solid var(--border); scroll-margin-top:20px;}
+  section:last-child{ border-bottom:none; }
+  section h2{
+    font-size:1.7rem; margin:0 0 8px; display:flex; align-items:center; gap:12px;
+  }
+  section h2 .chip{
+    font-size:.75rem; padding:4px 10px; border-radius:8px;
+    background:var(--card); color:var(--accent); border:1px solid var(--border);
+  }
+  section .lede{ color:var(--text-dim); margin-bottom:28px; max-width:820px; }
+
+  .grid{ display:grid; gap:18px; }
+  .grid.cols-2{ grid-template-columns:repeat(2,1fr); }
+  .grid.cols-3{ grid-template-columns:repeat(3,1fr); }
+  @media (max-width:900px){ .grid.cols-2, .grid.cols-3{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .card h3{ margin:0 0 10px; font-size:1.05rem; }
+  .card h3 .ic{ margin-right:8px; }
+  .card p{ color:var(--text-dim); margin:0; font-size:.92rem;}
+
+  .arch{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    flex-wrap:wrap; margin:20px 0;
+  }
+  .arch .box{
+    flex:1; min-width:140px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:16px; text-align:center; position:relative;
+  }
+  .arch .box .icon{ font-size:1.7rem; margin-bottom:8px; display:block;}
+  .arch .box .title{ font-weight:700; font-size:.88rem; margin-bottom:4px;}
+  .arch .box .desc{ font-size:.75rem; color:var(--text-dim);}
+  .arch .arrow{ font-size:1.5rem; color:var(--accent); flex-shrink:0; }
+  @media (max-width:900px){
+    .arch{ flex-direction:column; }
+    .arch .arrow{ transform:rotate(90deg); }
+  }
+
+  pre{
+    background:#0b0d13; border:1px solid var(--border); border-radius:12px;
+    padding:18px; overflow-x:auto; font-size:.82rem; line-height:1.55;
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+  }
+  code{ font-family:'Fira Code', Consolas, Monaco, monospace; background:rgba(255,255,255,.06); padding:1px 6px; border-radius:6px;}
+  pre code{ background:none; padding:0; }
+  pre .c1{color:#7a8299;}
+  pre .kw{color:#c792ea;}
+  pre .st{color:#a3e2a3;}
+  pre .fn{color:#82aaff;}
+  pre .nm{color:#f78c6c;}
+
+  .step{
+    display:grid; grid-template-columns:46px 1fr; gap:16px; margin-bottom:26px;
+  }
+  .step .marker{
+    width:46px; height:46px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff;
+    flex-shrink:0; box-shadow:0 6px 16px rgba(59,130,246,.35);
+  }
+  .step .content h4{ margin:4px 0 6px; }
+  .step .content p{ color:var(--text-dim); margin:0 0 10px; font-size:.92rem;}
+
+  .tabs{ display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab-btn{
+    background:var(--card); border:1px solid var(--border); color:var(--text-dim);
+    padding:8px 16px; border-radius:10px; cursor:pointer; font-size:.83rem; font-weight:600;
+    transition:all .15s ease;
+  }
+  .tab-btn:hover{ color:var(--text); }
+  .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tab-pane{ display:none; }
+  .tab-pane.active{ display:block; }
+
+  .quiz-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:26px; margin-bottom:20px;
+  }
+  .quiz-q{ font-weight:700; margin-bottom:14px; font-size:1rem; }
+  .quiz-options{ display:grid; gap:10px; }
+  .quiz-opt{
+    background:var(--bg-soft); border:1px solid var(--border); border-radius:10px;
+    padding:12px 16px; cursor:pointer; font-size:.9rem; transition:all .15s ease;
+    display:flex; align-items:center; gap:10px;
+  }
+  .quiz-opt:hover{ border-color:var(--accent); }
+  .quiz-opt.correct{ background:rgba(61,220,151,.15); border-color:var(--accent3); color:#c8f7e0;}
+  .quiz-opt.wrong{ background:rgba(255,107,107,.15); border-color:var(--danger); color:#ffd0d0;}
+  .quiz-opt.disabled{ pointer-events:none; opacity:.85; }
+  .quiz-feedback{ margin-top:12px; font-size:.85rem; color:var(--text-dim); display:none; }
+  .quiz-feedback.show{ display:block; }
+
+  .quiz-summary{
+    text-align:center; padding:30px; border-radius:var(--radius);
+    background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(143,109,255,.08));
+    border:1px solid var(--border); margin-top:10px;
+  }
+  .quiz-summary .score{ font-size:2.4rem; font-weight:800; margin-bottom:6px; }
+  .btn{
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none;
+    padding:10px 20px; border-radius:10px; font-weight:700; font-size:.88rem; cursor:pointer;
+    box-shadow:0 6px 16px rgba(59,130,246,.3);
+  }
+  .btn:hover{ filter:brightness(1.08); }
+
+  table{ width:100%; border-collapse:collapse; font-size:.87rem; }
+  th,td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
+  th{ color:var(--text-dim); font-weight:600; }
+
+  .callout{
+    border-left:4px solid var(--accent); background:rgba(59,130,246,.08);
+    padding:14px 18px; border-radius:0 12px 12px 0; font-size:.9rem; color:var(--text-dim); margin:16px 0;
+  }
+  .callout.warn{ border-color:var(--warn); background:rgba(255,180,84,.08); }
+  .callout.tip{ border-color:var(--accent3); background:rgba(61,220,151,.08); }
+  .callout.gap{ border-color:#7a8299; background:rgba(122,130,153,.08); }
+
+  footer{
+    padding:36px 60px; color:var(--text-dim); font-size:.85rem; text-align:center;
+  }
+  .toc-progress{ font-size:.72rem; color:var(--text-dim); margin-top:20px; padding-top:16px; border-top:1px solid var(--border);}
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-thumb{ background:#2a2f3f; border-radius:10px; }
+
+  .filetree{ font-family:'Fira Code', Consolas, Monaco, monospace; font-size:.85rem; }
+  .filetree .known{ color:#a3e2a3; }
+  .filetree .unknown{ color:#7a8299; font-style:italic; }
+
+  @media (max-width:800px){
+    nav.sidebar{ display:none; }
+    .hero, section, footer{ padding:36px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="brand"><span class="dot"></span> Pratiksha AI Notebook</div>
+    <div class="sub">Interactive learning guide</div>
+    <ul>
+      <li><a class="navlink" data-target="sec-overview" href="#sec-overview"><span class="num">1</span> Project Overview</a></li>
+      <li><a class="navlink" data-target="sec-ollama" href="#sec-ollama"><span class="num">2</span> Ollama &amp; Llama 3.2</a></li>
+      <li><a class="navlink" data-target="sec-process" href="#sec-process"><span class="num">3</span> Processing Input</a></li>
+      <li><a class="navlink" data-target="sec-architecture" href="#sec-architecture"><span class="num">4</span> Architecture</a></li>
+      <li><a class="navlink" data-target="sec-gui" href="#sec-gui"><span class="num">5</span> The GUI</a></li>
+      <li><a class="navlink" data-target="sec-python" href="#sec-python"><span class="num">6</span> Python Concepts</a></li>
+      <li><a class="navlink" data-target="sec-walkthrough" href="#sec-walkthrough"><span class="num">7</span> Code Walkthrough</a></li>
+      <li><a class="navlink" data-target="sec-quiz" href="#sec-quiz"><span class="num">8</span> Quiz Time</a></li>
+      <li><a class="navlink" data-target="sec-run" href="#sec-run"><span class="num">9</span> Run the Project</a></li>
+    </ul>
+    <div class="toc-progress" id="scroll-progress-text">0% read</div>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h1>✨ Pratiksha AI — Interactive Notebook</h1>
+      <p class="tag">A personal, local desktop AI assistant with a <strong>CustomTkinter</strong> GUI, built on <strong>Python</strong>, <strong>Ollama</strong>, and <strong>Llama 3.2</strong> — with its own memory, local knowledge search, and tools, running entirely offline with no paid API key.</p>
+      <div class="badges">
+        <span class="badge a">🐍 Python</span>
+        <span class="badge a">🖼️ CustomTkinter GUI</span>
+        <span class="badge b">🦙 Llama 3.2 via Ollama</span>
+        <span class="badge c">🧠 Memory + Knowledge + Tools</span>
+        <span class="badge">100% Local</span>
+      </div>
+    </div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="sec-overview">
+      <h2><span class="chip">01</span> What Is Pratiksha AI?</h2>
+      <p class="lede">A quick, high-level tour of what was actually built.</p>
+
+      <div class="grid cols-3">
+        <div class="card">
+          <h3><span class="ic">🎯</span>Goal</h3>
+          <p>A desktop assistant with its own window (built in <code>app.py</code> with CustomTkinter) that chats using a local Llama 3.2 model through Ollama — no cloud API, no billing.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic">🧩</span>What Makes It "Pratiksha AI"</h3>
+          <p>Beyond a plain chatbot, it keeps multiple named conversations, remembers user facts across sessions (<code>brain_memory.json</code>), can search local <code>.txt</code> knowledge files, and can run small tools like a clock and calculator.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic">💡</span>System Prompt Identity</h3>
+          <p>Inside <code>ai.py</code>, the model is explicitly told: <em>"You are Pratiksha AI, a personal local AI assistant."</em> — with rules to never invent memories or tool results.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <strong>One-line pitch for your professor:</strong> "Pratiksha AI is a local desktop assistant with a graphical chat interface that combines a Llama 3.2 model (via Ollama) with its own memory, tool, and knowledge-search modules — all running without any paid API."
+      </div>
+    </section>
+
+    <!-- 2. OLLAMA & LLAMA3.2 -->
+    <section id="sec-ollama">
+      <h2><span class="chip">02</span> How Ollama and Llama 3.2 Work</h2>
+      <p class="lede">The two moving parts underneath the "brainpower" of the assistant.</p>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>🦙 What is Llama 3.2?</h3>
+          <p>Llama 3.2 is an open-weight <strong>large language model (LLM)</strong> from Meta. It predicts, one token at a time, what text should follow given some input — that's how it "writes" a reply.</p>
+        </div>
+        <div class="card">
+          <h3>🛠️ What is Ollama?</h3>
+          <p>Ollama is a local model runtime. It loads the Llama 3.2 weights into memory and exposes a local web server. In this project, that server lives at <code>http://localhost:11434/api/chat</code> — the exact URL used in <code>ai.py</code> (see <code>OLLAMA_URL</code>).</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:30px;">In Pratiksha AI's own code</h3>
+      <pre><span class="kw">import</span> requests
+MODEL = <span class="st">"llama3.2"</span>
+OLLAMA_URL = <span class="st">"http://localhost:11434/api/chat"</span></pre>
+      <p style="color:var(--text-dim); font-size:.9rem;">These two constants at the top of <code>ai.py</code> are the entire "connection" to the AI model — a model name string and a local URL. Everything else in the project is about <em>preparing what to send</em> to that URL.</p>
+
+      <div class="callout">
+        Because <code>OLLAMA_URL</code> points to <code>localhost</code>, all inference happens on the same machine running the app — no data ever leaves the computer.
+      </div>
+    </section>
+
+    <!-- 3. PROCESSING INPUT -->
+    <section id="sec-process">
+      <h2><span class="chip">03</span> How Pratiksha AI Processes User Input</h2>
+      <p class="lede">This is the real, step-by-step pipeline inside <code>get_ai_response()</code> in <code>ai.py</code> — the heart of the project.</p>
+
+      <div class="step">
+        <div class="marker">1</div>
+        <div class="content">
+          <h4>Decide What the User Needs</h4>
+          <p><code>decide_action(user_text)</code> (in <code>decision.py</code>) is a simple <strong>keyword matcher</strong> — no AI involved. It lowercases the text and checks it against a list of time-related words (<code>"time"</code>, <code>"date"</code>, etc.) and calculator-related words (<code>"calculate"</code>, <code>"multiply"</code>, <code>"plus"</code>, etc.). If a calculator word is found, it also runs <code>extract_expression()</code>, which strips the text down to only digits and math symbols (<code>0-9 + - * / ( ) .</code>) to build a clean expression.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">2</div>
+        <div class="content">
+          <h4>Run a Tool (if needed)</h4>
+          <p>If the decision says <code>type == "tool"</code>, <code>run_tool(tool_name, argument)</code> is called (imported from <code>tools.Manager</code>) and its result is stored as <code>tool_result</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">3</div>
+        <div class="content">
+          <h4>Pull in Memory</h4>
+          <p><code>get_memory_context()</code> (in <code>brain.py</code>) reads a global <code>brain</code> dict (loaded from <code>brain_memory.json</code>) and turns it into plain sentences: <code>"User name: ..."</code>, <code>"User goal: ..."</code>, <code>"User location: ..."</code>, plus up to the last 10 entries from a <code>facts</code> list, each as <code>"Remembered fact: ..."</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">4</div>
+        <div class="content">
+          <h4>Search Local Knowledge</h4>
+          <p><code>search_knowledge(user_text)</code> (from <code>knowledge.py</code>) scans <code>.txt</code> files in a local <code>knowledge/</code> folder for relevant content.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">5</div>
+        <div class="content">
+          <h4>Search Previous Conversations</h4>
+          <p><code>get_conversation_context(user_text)</code> (in <code>conversation_search.py</code>) cleans the query with a regex (<code>clean_text()</code> strips everything except letters/numbers/spaces), then scans every saved conversation's messages for word overlap. Each matching chat gets a score, the top 3 are kept, and up to 6 matching lines from each are pulled in as <code>"role: content"</code> strings.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">6</div>
+        <div class="content">
+          <h4>Build One Combined Context Block</h4>
+          <p>Memory, previous conversations, knowledge, and tool results are all merged into a single labelled text block (<code>context_prompt</code>) with clear section headers.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">7</div>
+        <div class="content">
+          <h4>Send Everything to Ollama</h4>
+          <p>The system prompt, the context block, and the real chat <code>messages</code> list are combined and POSTed to <code>OLLAMA_URL</code> as JSON.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">8</div>
+        <div class="content">
+          <h4>Return the Final Answer</h4>
+          <p>The reply text is pulled out of <code>data["message"]["content"]</code>, trimmed, and returned to <code>app.py</code> to display in the chat window.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        The system prompt explicitly says: <em>"Never invent memories. Never invent tool results."</em> — this pipeline is designed so the model only uses real, retrieved context rather than guessing.
+      </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE -->
+    <section id="sec-architecture">
+      <h2><span class="chip">04</span> Project Architecture</h2>
+      <p class="lede">How the actual files fit together.</p>
+
+      <div class="arch">
+        <div class="box">
+          <span class="icon">🖼️</span>
+          <div class="title">app.py</div>
+          <div class="desc">CustomTkinter GUI, chat window, threading</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box">
+          <span class="icon">🧠</span>
+          <div class="title">ai.py</div>
+          <div class="desc">Orchestrates decision → tools → memory → knowledge → Ollama</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box">
+          <span class="icon">🌐</span>
+          <div class="title">Ollama Server</div>
+          <div class="desc">localhost:11434/api/chat</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box">
+          <span class="icon">🦙</span>
+          <div class="title">Llama 3.2</div>
+          <div class="desc">Generates the final reply</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:30px;">Actual File Structure (from the uploaded project)</h3>
+      <pre class="filetree">Pratiksha-AI/
+├── <span class="known">app.py</span>              <span class="c1"># Main entry point — builds the whole GUI, wires up buttons</span>
+├── <span class="known">ai.py</span>               <span class="c1"># get_ai_response() — the orchestration pipeline</span>
+├── <span class="known">memory.py</span>           <span class="c1"># Loads/saves the raw chat message list (memory.json), trims to last 40</span>
+├── <span class="known">knowledge.py</span>        <span class="c1"># Reads .txt files from a knowledge/ folder and keyword-searches them</span>
+├── <span class="known">tools.py</span>            <span class="c1"># get_current_time(), calculate(), detect_tool(), run_tool()</span>
+├── <span class="known">brain_memory.json</span>   <span class="c1"># Saved user profile/preferences/facts (data file, not code)</span>
+├── <span class="known">conversations.py</span>    <span class="c1"># create/get/save/rename/delete conversation — stored in conversations.json</span>
+├── <span class="known">decision.py</span>         <span class="c1"># decide_action() — keyword-based router between "tool" and "chat"</span>
+├── <span class="known">conversation_search.py</span> <span class="c1"># get_conversation_context() — keyword search across past conversations.json</span>
+├── <span class="known">brain.py</span>             <span class="c1"># remember_user() + get_memory_context() — long-term profile, saved to brain_memory.json</span>
+├── tools/
+│   ├── <span class="known">Manager.py</span>       <span class="c1"># run_tool() / list_tools() — looks up a tool in a TOOLS dict and calls it</span>
+│   ├── <span class="unknown">time_tool.py</span>    <span class="c1"># imported by Manager.py as get_current_time — not uploaded</span>
+│   └── <span class="unknown">calculator_tool.py</span> <span class="c1"># imported by Manager.py as calculate — not uploaded</span>
+└── <span class="unknown">tools.py</span>            <span class="c1"># a flat, standalone file with matching function names — likely an earlier/alternate version, not what ai.py actually calls</span></pre>
+
+      <div class="callout gap">
+        <strong>Honesty note:</strong> Every file the project's <code>import</code> statements reference has now been provided, <em>except</em> <code>tools/time_tool.py</code> and <code>tools/calculator_tool.py</code> — the two submodules <code>Manager.py</code> imports from (<code>from .time_tool import get_current_time</code> and <code>from .calculator_tool import calculate</code>). The standalone <code>tools.py</code> you uploaded earlier has functions with the exact same names and almost certainly the same underlying logic (its <code>get_current_time()</code> and <code>calculate()</code>), but since <code>ai.py</code> imports through <code>tools.Manager</code> rather than <code>tools.py</code> directly, this notebook treats <code>tools.py</code> as a likely earlier/reference version rather than claiming it's byte-for-byte what's inside <code>tools/time_tool.py</code> / <code>tools/calculator_tool.py</code>.
+      </div>
+
+      <div class="grid cols-2" style="margin-top:20px;">
+        <div class="card">
+          <h3>📄 memory.json vs brain_memory.json</h3>
+          <p>Two different memory files exist: <code>memory.py</code> saves the raw back-and-forth <strong>chat messages</strong> to <code>memory.json</code> (capped at the last <code>MAX_MESSAGES = 40</code>), while <code>brain.py</code> saves a smaller, persistent <strong>user profile</strong> — <code>profile</code> (name, language, occupation, goal, location), <code>preferences</code>, and a <code>facts</code> list — to <code>brain_memory.json</code>: long-term memory versus short-term chat history.</p>
+        </div>
+        <div class="card">
+          <h3>🧠 How brain.py Learns About You</h3>
+          <p><code>remember_user(user_text)</code> runs three regular expressions on every message you send: one catches <em>"my name is ..." / "I'm ..."</em> to fill <code>profile["name"]</code>, one catches <em>"my goal is ..." / "I want to ..."</em> for <code>profile["goal"]</code>, and one catches <em>"remember that ..." / "please remember ..."</em> to append a new entry to <code>facts</code> (kept to the last 50). It's rule-based pattern matching, not the AI model deciding what to remember.</p>
+        </div>
+        <div class="card">
+          <h3>🗂️ Multiple Conversations</h3>
+          <p><code>conversations.py</code> stores every chat as a dict with an <code>id</code> (a <code>uuid.uuid4()</code>), a <code>title</code>, <code>created_at</code>/<code>updated_at</code> timestamps, and its own <code>messages</code> list — all saved together in one <code>conversations.json</code> file under a top-level <code>"conversations"</code> list. <code>app.py</code> calls its <code>create_conversation()</code>, <code>get_conversation()</code>, <code>get_conversation_list()</code>, <code>save_conversation_messages()</code>, <code>rename_conversation()</code>, and <code>delete_conversation()</code> functions to power the sidebar's list of separate, nameable, pinnable chats.</p>
+        </div>
+        <div class="card">
+          <h3>🧰 How Tools Are Organized</h3>
+          <p><code>tools/Manager.py</code> keeps a <code>TOOLS</code> dictionary mapping a tool name to its function and a description (e.g. <code>"time": {"function": get_current_time, ...}</code>). <code>run_tool(tool_name, argument)</code> looks the tool up and calls it with or without an argument, and <code>list_tools()</code> can return every tool's name + description — a clean, extensible pattern for adding more tools later.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GUI -->
+    <section id="sec-gui">
+      <h2><span class="chip">05</span> How the GUI Works (CustomTkinter)</h2>
+      <p class="lede">Everything in this section is drawn straight from <code>app.py</code>.</p>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>🪟 Window &amp; Layout</h3>
+          <p>The app is a single <code>ctk.CTk()</code> window titled <code>"Pratiksha AI"</code>, sized <code>1100x700</code>, split with <code>grid</code> into a fixed-width <strong>sidebar</strong> (column 0) and an expanding <strong>chat area</strong> (column 1).</p>
+        </div>
+        <div class="card">
+          <h3>📋 Sidebar</h3>
+          <p>Holds the logo/title, a <strong>"＋ New Chat"</strong> button, a scrollable list of past conversations (<code>history_frame</code>, populated by <code>refresh_sidebar()</code>), and a <strong>⚙ Settings</strong> button at the bottom.</p>
+        </div>
+        <div class="card">
+          <h3>🏠 Home Screen</h3>
+          <p>Before any message is sent, <code>show_home_screen()</code> displays the Pratiksha AI logo, a time-of-day greeting (<em>"Good morning/afternoon/evening/night, Pratiksha"</em> based on <code>datetime.now().hour</code>), and three quick-suggestion buttons.</p>
+        </div>
+        <div class="card">
+          <h3>💬 Chat Screen</h3>
+          <p><code>show_chat_screen()</code> swaps the home screen out for a scrollable <code>messages_frame</code>, where each message is rendered as a rounded, colored "bubble" by <code>add_chat_message(text, sender)</code> — user messages align right, AI messages align left.</p>
+        </div>
+        <div class="card">
+          <h3>🎨 Theming</h3>
+          <p>A <code>COLOR_THEMES</code> dictionary defines four palettes (<em>Blue Glow, Emerald, Purple, Crimson</em>). <code>apply_theme(name)</code> re-colors the glow frames, input border, and buttons live from the Settings window's dropdown.</p>
+        </div>
+        <div class="card">
+          <h3>⌨️ Sending a Message</h3>
+          <p>Pressing <strong>Enter</strong> or the <strong>➤</strong> button calls <code>send_message()</code>, which reads the <code>CTkEntry</code> text, shows it as a bubble, saves it to memory, and shows a <em>"🤖 Thinking..."</em> label while waiting for the AI.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px;">Why Threading Matters Here</h3>
+      <div class="callout">
+        Calling the AI can take a few seconds. If that call happened directly inside <code>send_message()</code>, the whole window would freeze until Ollama replied. Instead, <code>app.py</code> runs <code>ask_ai()</code> on a background <code>threading.Thread</code>, and uses <code>app.after(0, ...)</code> to safely update the GUI once the answer is ready — keeping the interface responsive.
+      </div>
+      <pre><span class="kw">threading</span>.Thread(
+    target=ask_ai,
+    args=(thinking,),
+    daemon=<span class="kw">True</span>
+).start()</pre>
+    </section>
+
+    <!-- 6. PYTHON CONCEPTS -->
+    <section id="sec-python">
+      <h2><span class="chip">06</span> Python Concepts Used</h2>
+      <p class="lede">The core language features this project actually relies on.</p>
+
+      <table>
+        <tr><th>Concept</th><th>Where It's Used</th><th>Why It Matters</th></tr>
+        <tr><td><code>customtkinter</code></td><td>All of <code>app.py</code> — windows, frames, buttons, entries</td><td>Builds the entire desktop GUI without needing a web browser</td></tr>
+        <tr><td><code>threading</code></td><td><code>send_message()</code> / <code>ask_ai()</code> in <code>app.py</code></td><td>Keeps the GUI responsive while the AI is "thinking"</td></tr>
+        <tr><td><code>requests</code></td><td><code>ai.py</code> — POSTing to Ollama</td><td>Sends the JSON payload over HTTP to the local model server</td></tr>
+        <tr><td><code>json</code></td><td><code>memory.py</code>, <code>brain_memory.json</code></td><td>Persists chat history and user profile between runs</td></tr>
+        <tr><td><code>ast</code> module</td><td><code>tools.py</code> → <code>calculate()</code></td><td>Safely parses and evaluates math expressions without using Python's dangerous <code>eval()</code></td></tr>
+        <tr><td><code>re</code> module (regex)</td><td><code>conversation_search.py</code> → <code>clean_text()</code></td><td>Strips punctuation before keyword-matching past conversations</td></tr>
+        <tr><td><code>uuid</code> module</td><td><code>conversations.py</code> → <code>create_conversation()</code></td><td>Generates a guaranteed-unique ID for every new chat</td></tr>
+        <tr><td><code>operator</code> module</td><td><code>tools.py</code> → <code>OPERATORS</code> dict</td><td>Maps AST operator nodes (<code>ast.Add</code>, etc.) to real functions like <code>operator.add</code></td></tr>
+        <tr><td>Global state variables</td><td><code>app.py</code> — <code>messages</code>, <code>current_chat_id</code>, <code>pinned_chats</code></td><td>Tracks which conversation is open and its content across GUI callbacks</td></tr>
+        <tr><td>Lambdas &amp; closures</td><td>Button <code>command=lambda: ...</code> throughout <code>app.py</code></td><td>Lets buttons call functions with specific arguments (e.g. a chat's ID)</td></tr>
+        <tr><td><code>try/except</code></td><td><code>memory.py</code>, <code>ask_ai()</code>, image loading</td><td>Gracefully handles a missing file, bad JSON, or a failed AI call</td></tr>
+        <tr><td>List slicing</td><td><code>memory.py</code> — <code>history[-MAX_MESSAGES:]</code></td><td>Keeps only the most recent 40 messages so memory.json doesn't grow forever</td></tr>
+      </table>
+    </section>
+
+    <!-- 7. CODE WALKTHROUGH -->
+    <section id="sec-walkthrough">
+      <h2><span class="chip">07</span> Step-by-Step Code Walkthrough</h2>
+      <p class="lede">Real snippets from the uploaded project, explained piece by piece.</p>
+
+      <div class="tabs" id="code-tabs">
+        <button class="tab-btn active" data-tab="t1">app.py — Send Flow</button>
+        <button class="tab-btn" data-tab="t2">ai.py — get_ai_response</button>
+        <button class="tab-btn" data-tab="t3">memory.py</button>
+        <button class="tab-btn" data-tab="t4">knowledge.py</button>
+        <button class="tab-btn" data-tab="t5">tools.py</button>
+        <button class="tab-btn" data-tab="t6">conversations.py</button>
+        <button class="tab-btn" data-tab="t7">decision.py</button>
+        <button class="tab-btn" data-tab="t8">conversation_search.py</button>
+        <button class="tab-btn" data-tab="t9">brain.py</button>
+        <button class="tab-btn" data-tab="t10">tools/Manager.py</button>
+      </div>
+
+      <div class="tab-pane active" id="t1">
+        <pre><span class="kw">def</span> <span class="fn">send_message</span>():
+    global current_chat_id
+    user_text = entry.get().strip()
+    <span class="kw">if</span> not user_text:
+        <span class="kw">return</span>
+
+    show_chat_screen()
+    <span class="kw">if</span> current_chat_id is <span class="kw">None</span>:
+        chat = create_conversation()
+        current_chat_id = chat[<span class="st">"id"</span>]
+        messages.clear()
+        messages.extend([{<span class="st">"role"</span>: <span class="st">"system"</span>, <span class="st">"content"</span>: <span class="st">"You are a helpful local AI assistant."</span>}])
+
+    entry.delete(0, <span class="st">"end"</span>)
+    add_chat_message(user_text, <span class="st">"You"</span>)
+    remember_user(user_text)
+
+    add_message(messages, <span class="st">"user"</span>, user_text)
+    save_conversation_messages(current_chat_id, messages)
+
+    send_button.configure(state=<span class="st">"disabled"</span>)
+    entry.configure(state=<span class="st">"disabled"</span>)
+
+    thinking = ctk.CTkLabel(messages_frame, text=<span class="st">"🤖 Thinking..."</span>, text_color=<span class="st">"gray"</span>)
+    thinking.pack(anchor=<span class="st">"w"</span>, padx=15, pady=5)
+
+    threading.Thread(target=ask_ai, args=(thinking,), daemon=<span class="kw">True</span>).start()</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is exactly what runs when you press Enter or ➤. It grabs the text box, shows your message as a bubble, calls <code>remember_user()</code> (from <code>brain</code>) so profile facts can be picked up, saves everything, then hands off to a background thread instead of blocking the window.</p>
+      </div>
+
+      <div class="tab-pane" id="t2">
+        <pre><span class="kw">def</span> <span class="fn">get_ai_response</span>(messages, user_text):
+    decision = decide_action(user_text)
+    tool_result = <span class="kw">None</span>
+
+    <span class="kw">if</span> decision[<span class="st">"type"</span>] == <span class="st">"tool"</span>:
+        tool_result = run_tool(decision[<span class="st">"tool"</span>], decision[<span class="st">"argument"</span>])
+
+    memory_context = get_memory_context()
+    knowledge_context = search_knowledge(user_text)
+    conversation_context = get_conversation_context(user_text)
+
+    context_prompt = <span class="fn">f"""
+========== USER MEMORY ==========
+{memory_context}
+
+========== PREVIOUS CONVERSATIONS ==========
+{conversation_context if conversation_context else "No relevant previous conversation."}
+
+========== LOCAL KNOWLEDGE ==========
+{knowledge_context if knowledge_context else "No relevant knowledge."}
+
+========== TOOL RESULT ==========
+{tool_result if tool_result else "No tool was used."}
+"""</span>
+
+    request_messages = [
+        {<span class="st">"role"</span>: <span class="st">"system"</span>, <span class="st">"content"</span>: SYSTEM_PROMPT},
+        {<span class="st">"role"</span>: <span class="st">"system"</span>, <span class="st">"content"</span>: context_prompt}
+    ]
+    request_messages.extend(messages)
+
+    response = requests.post(OLLAMA_URL, json={
+        <span class="st">"model"</span>: MODEL, <span class="st">"messages"</span>: request_messages, <span class="st">"stream"</span>: <span class="kw">False</span>
+    }, timeout=120)
+    response.raise_for_status()
+
+    <span class="kw">return</span> response.json()[<span class="st">"message"</span>][<span class="st">"content"</span>].strip()</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This single function is the project's "brain orchestrator." It never generates text itself — it gathers four kinds of context (tool result, memory, knowledge, past conversations), labels them clearly, and lets Llama 3.2 (via Ollama) produce the final natural-language reply.</p>
+      </div>
+
+      <div class="tab-pane" id="t3">
+        <pre><span class="kw">def</span> <span class="fn">save_memory</span>(messages):
+    <span class="kw">try</span>:
+        system_message = messages[0]
+        history = messages[1:]
+
+        <span class="kw">if</span> len(history) > MAX_MESSAGES:
+            history = history[-MAX_MESSAGES:]
+
+        messages = [system_message] + history
+
+        <span class="kw">with</span> open(MEMORY_FILE, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) as file:
+            json.dump(messages, file, ensure_ascii=<span class="kw">False</span>, indent=4)
+
+    <span class="kw">except</span> OSError as error:
+        print(<span class="st">"Memory save error:"</span>, error)</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is the project's short-term memory: the raw list of chat turns. Notice it always keeps the very first <code>system</code> message, then trims everything else down to the most recent <code>MAX_MESSAGES = 40</code> entries — so <code>memory.json</code> can't grow forever, but the conversation still keeps recent context.</p>
+      </div>
+
+      <div class="tab-pane" id="t4">
+        <pre><span class="kw">def</span> <span class="fn">search_knowledge</span>(query):
+    knowledge = load_knowledge()
+    query_words = query.lower().split()
+    results = []
+
+    <span class="kw">for</span> filename, content in knowledge.items():
+        content_lower = content.lower()
+        score = 0
+        <span class="kw">for</span> word in query_words:
+            <span class="kw">if</span> len(word) > 2 and word in content_lower:
+                score += 1
+        <span class="kw">if</span> score > 0:
+            results.append((score, filename, content))
+
+    results.sort(key=<span class="kw">lambda</span> item: item[0], reverse=<span class="kw">True</span>)
+    <span class="kw">if</span> not results:
+        <span class="kw">return</span> <span class="st">""</span>
+
+    best_results = results[:2]
+    context = [<span class="fn">f"Knowledge source: {filename}\n{content[:5000]}"</span> <span class="kw">for</span> _, filename, content in best_results]
+    <span class="kw">return</span> <span class="st">"\n\n"</span>.join(context)</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is a simple <strong>keyword-matching search</strong> — not a vector database or embeddings. Every <code>.txt</code> file in a local <code>knowledge/</code> folder gets a "score" based on how many query words it contains, and the top 2 matching files are inserted into the AI's context. It's easy to explain to a professor: no external search engine, just word overlap counting.</p>
+      </div>
+
+      <div class="tab-pane" id="t5">
+        <pre><span class="kw">def</span> <span class="fn">calculate</span>(expression):
+    <span class="kw">try</span>:
+        expression = expression.replace(<span class="st">"^"</span>, <span class="st">"**"</span>)
+        tree = ast.parse(expression, mode=<span class="st">"eval"</span>)
+
+        <span class="kw">def</span> <span class="fn">evaluate</span>(node):
+            <span class="kw">if</span> isinstance(node, ast.Constant):
+                <span class="kw">if</span> isinstance(node.value, (int, float)):
+                    <span class="kw">return</span> node.value
+            <span class="kw">if</span> isinstance(node, ast.BinOp):
+                left, right = evaluate(node.left), evaluate(node.right)
+                operation = OPERATORS.get(type(node.op))
+                <span class="kw">if</span> operation:
+                    <span class="kw">return</span> operation(left, right)
+            <span class="kw">if</span> isinstance(node, ast.UnaryOp):
+                value = evaluate(node.operand)
+                <span class="kw">return</span> -value <span class="kw">if</span> isinstance(node.op, ast.USub) <span class="kw">else</span> value
+            <span class="kw">raise</span> ValueError(<span class="st">"Invalid expression"</span>)
+
+        <span class="kw">return</span> str(evaluate(tree.body))
+    <span class="kw">except</span> Exception:
+        <span class="kw">return</span> <span class="st">"I couldn't calculate that."</span></pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">Rather than calling Python's <code>eval()</code> directly on user text (a security risk — it could run arbitrary code), this parses the expression into an <strong>Abstract Syntax Tree</strong> with the <code>ast</code> module and only walks recognized numeric/operator nodes. This is a genuinely good talking point for a professor: it's a hand-built, safe calculator.</p>
+      </div>
+
+      <div class="tab-pane" id="t6">
+        <pre><span class="kw">def</span> <span class="fn">create_conversation</span>():
+    data = load_conversations()
+
+    conversation = {
+        <span class="st">"id"</span>: str(uuid.uuid4()),
+        <span class="st">"title"</span>: <span class="st">"New Chat"</span>,
+        <span class="st">"created_at"</span>: datetime.now().isoformat(),
+        <span class="st">"updated_at"</span>: datetime.now().isoformat(),
+        <span class="st">"messages"</span>: []
+    }
+
+    data[<span class="st">"conversations"</span>].insert(0, conversation)
+    save_conversations(data)
+    <span class="kw">return</span> conversation
+
+
+<span class="kw">def</span> <span class="fn">get_conversation_list</span>():
+    data = load_conversations()
+    conversations = data[<span class="st">"conversations"</span>]
+
+    <span class="kw">return</span> [
+        {
+            <span class="st">"id"</span>: c[<span class="st">"id"</span>], <span class="st">"title"</span>: c[<span class="st">"title"</span>],
+            <span class="st">"created_at"</span>: c[<span class="st">"created_at"</span>], <span class="st">"updated_at"</span>: c[<span class="st">"updated_at"</span>]
+        }
+        <span class="kw">for</span> c in conversations
+    ]</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">Every conversation is a self-contained dictionary with its own <code>id</code>, <code>title</code>, and <code>messages</code>, all stored in one <code>conversations.json</code> file. <code>create_conversation()</code> is called the moment you send your first message in a new chat; <code>get_conversation_list()</code> returns just the lightweight metadata (no message bodies) so the sidebar can render quickly without loading every full conversation.</p>
+      </div>
+
+      <div class="callout warn">
+        The <code>run_tool()</code> shown in the <strong>tools.py</strong> tab is from the uploaded <code>tools.py</code>. Since <code>decision.py</code> calls it as <code>run_tool(tool_name, argument)</code> — matching this file's signature exactly — <code>tools/Manager.py</code> is very likely a thin wrapper around this same code rather than something different.
+      </div>
+
+      <div class="tab-pane" id="t7">
+        <pre><span class="kw">def</span> <span class="fn">decide_action</span>(user_text):
+    text = user_text.lower().strip()
+
+    time_words = [<span class="st">"time"</span>, <span class="st">"current time"</span>, <span class="st">"what time"</span>, <span class="st">"date"</span>, <span class="st">"today's date"</span>, <span class="st">"current date"</span>]
+    <span class="kw">for</span> word in time_words:
+        <span class="kw">if</span> word in text:
+            <span class="kw">return</span> {<span class="st">"type"</span>: <span class="st">"tool"</span>, <span class="st">"tool"</span>: <span class="st">"time"</span>, <span class="st">"argument"</span>: <span class="kw">None</span>}
+
+    calculator_words = [<span class="st">"calculate"</span>, <span class="st">"calculator"</span>, <span class="st">"solve"</span>, <span class="st">"multiply"</span>, <span class="st">"divide"</span>, <span class="st">"plus"</span>, <span class="st">"minus"</span>, <span class="st">"how much is"</span>]
+    <span class="kw">for</span> word in calculator_words:
+        <span class="kw">if</span> word in text:
+            <span class="kw">return</span> {<span class="st">"type"</span>: <span class="st">"tool"</span>, <span class="st">"tool"</span>: <span class="st">"calculator"</span>, <span class="st">"argument"</span>: extract_expression(text)}
+
+    <span class="kw">return</span> {<span class="st">"type"</span>: <span class="st">"chat"</span>, <span class="st">"tool"</span>: <span class="kw">None</span>, <span class="st">"argument"</span>: <span class="kw">None</span>}
+
+
+<span class="kw">def</span> <span class="fn">extract_expression</span>(text):
+    allowed = <span class="st">"0123456789+-*/(). "</span>
+    expression = <span class="st">""</span>
+    <span class="kw">for</span> char in text:
+        <span class="kw">if</span> char in allowed:
+            expression += char
+    <span class="kw">return</span> expression.strip()</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is a plain <strong>rule-based router</strong> — no AI or machine learning here, just <code>in</code> checks against two keyword lists. It's a good, honest thing to explain to a professor: the LLM never decides whether a tool is needed; a simple Python function does, before the model is ever called. Note a real limitation worth mentioning in a demo: the word <code>"date"</code> would also match inside an unrelated word like "update," since it uses substring matching (<code>word in text</code>) rather than whole-word matching.</p>
+      </div>
+
+      <div class="tab-pane" id="t8">
+        <pre><span class="kw">import</span> re
+<span class="kw">from</span> conversations <span class="kw">import</span> load_conversations
+
+<span class="kw">def</span> <span class="fn">clean_text</span>(text):
+    text = text.lower()
+    <span class="kw">return</span> re.sub(<span class="st">r"[^a-z0-9 ]"</span>, <span class="st">" "</span>, text)
+
+
+<span class="kw">def</span> <span class="fn">search_conversations</span>(query, limit=3):
+    data = load_conversations()
+    query_words = clean_text(query).split()
+    results = []
+
+    <span class="kw">for</span> chat in data[<span class="st">"conversations"</span>]:
+        score = 0
+        matched_messages = []
+
+        <span class="kw">for</span> msg in chat[<span class="st">"messages"</span>]:
+            content = clean_text(msg[<span class="st">"content"</span>])
+            local_score = 0
+            <span class="kw">for</span> word in query_words:
+                <span class="kw">if</span> len(word) > 2 and word in content:
+                    score += 1
+                    local_score += 1
+            <span class="kw">if</span> local_score > 0:
+                matched_messages.append(<span class="fn">f"{msg['role']}: {msg['content']}"</span>)
+
+        <span class="kw">if</span> score > 0:
+            results.append({<span class="st">"score"</span>: score, <span class="st">"title"</span>: chat[<span class="st">"title"</span>], <span class="st">"messages"</span>: matched_messages[:6]})
+
+    results.sort(key=<span class="kw">lambda</span> item: item[<span class="st">"score"</span>], reverse=<span class="kw">True</span>)
+    <span class="kw">return</span> results[:limit]</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This searches across <strong>every saved conversation</strong> in <code>conversations.json</code> (not just the current one). It's the same keyword-overlap idea as <code>knowledge.py</code>'s search, applied to past chats instead of <code>.txt</code> files: strip punctuation with a regex, split into words, count matches, and keep the top 3 highest-scoring past chats (up to 6 matching lines each) to feed into the AI's context.</p>
+      </div>
+
+      <div class="tab-pane" id="t9">
+        <pre><span class="kw">def</span> <span class="fn">remember_user</span>(user_text):
+    text = user_text.strip()
+
+    <span class="c1"># Name — e.g. "my name is Pratiksha" / "I'm Pratiksha"</span>
+    match = re.search(<span class="st">r"(?:my name is|i'm|i am)\s+([A-Za-z][A-Za-z .'-]{1,40})"</span>, text, re.IGNORECASE)
+    <span class="kw">if</span> match:
+        name = match.group(1).strip(<span class="st">" .!?"</span>)
+        <span class="kw">if</span> len(name.split()) &lt;= 4:
+            brain[<span class="st">"profile"</span>][<span class="st">"name"</span>] = name
+
+    <span class="c1"># Goal — e.g. "my goal is to build a fire detector"</span>
+    match = re.search(<span class="st">r"(?:my goal is|i want to|my dream is)\s+(.+)"</span>, text, re.IGNORECASE)
+    <span class="kw">if</span> match:
+        goal = match.group(1).strip(<span class="st">" .!?"</span>)
+        <span class="kw">if</span> goal:
+            brain[<span class="st">"profile"</span>][<span class="st">"goal"</span>] = goal
+
+    <span class="c1"># Explicit memory — e.g. "remember that I have an exam Friday"</span>
+    match = re.search(<span class="st">r"(?:remember that|remember this|please remember)\s+(.+)"</span>, text, re.IGNORECASE)
+    <span class="kw">if</span> match:
+        fact = match.group(1).strip(<span class="st">" .!?"</span>)
+        <span class="kw">if</span> fact:
+            brain[<span class="st">"facts"</span>].append({<span class="st">"text"</span>: fact, <span class="st">"importance"</span>: 5, <span class="st">"date"</span>: datetime.now().strftime(<span class="st">"%Y-%m-%d"</span>)})
+            brain[<span class="st">"facts"</span>] = brain[<span class="st">"facts"</span>][-50:]
+
+    save_brain()
+
+
+<span class="kw">def</span> <span class="fn">get_memory_context</span>():
+    information = []
+    profile = brain.get(<span class="st">"profile"</span>, {})
+
+    <span class="kw">if</span> profile.get(<span class="st">"name"</span>):
+        information.append(<span class="fn">f"User name: {profile['name']}"</span>)
+    <span class="kw">if</span> profile.get(<span class="st">"goal"</span>):
+        information.append(<span class="fn">f"User goal: {profile['goal']}"</span>)
+    <span class="kw">if</span> profile.get(<span class="st">"location"</span>):
+        information.append(<span class="fn">f"User location: {profile['location']}"</span>)
+
+    <span class="kw">for</span> fact in brain.get(<span class="st">"facts"</span>, [])[-10:]:
+        information.append(<span class="fn">f"Remembered fact: {fact['text']}"</span>)
+
+    <span class="kw">if</span> not information:
+        <span class="kw">return</span> <span class="st">"No permanent user information is available."</span>
+    <span class="kw">return</span> <span class="st">"\n"</span>.join(information)</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is exactly why your <code>brain_memory.json</code> currently has <code>"name": "good how about you"</code> — the regex <code>(?:my name is|i'm|i am)\s+(...)</code> matched loosely against a reply like <em>"I'm good, how about you?"</em> and captured everything after "I'm" as if it were a name. It's a great, honest example for your professor of both the strength (no ML needed, instant, explainable) and the weakness (naive regex matching can misfire) of rule-based memory extraction — worth showing live in your demo.</p>
+      </div>
+
+      <div class="tab-pane" id="t10">
+        <pre><span class="kw">from</span> .time_tool <span class="kw">import</span> get_current_time
+<span class="kw">from</span> .calculator_tool <span class="kw">import</span> calculate
+
+TOOLS = {
+    <span class="st">"time"</span>: {<span class="st">"function"</span>: get_current_time, <span class="st">"description"</span>: <span class="st">"Get the current date and time."</span>},
+    <span class="st">"calculator"</span>: {<span class="st">"function"</span>: calculate, <span class="st">"description"</span>: <span class="st">"Perform mathematical calculations."</span>}
+}
+
+
+<span class="kw">def</span> <span class="fn">run_tool</span>(tool_name, argument=<span class="kw">None</span>):
+    tool = TOOLS.get(tool_name)
+    <span class="kw">if</span> not tool:
+        <span class="kw">return</span> <span class="fn">f"Tool '{tool_name}' not found."</span>
+
+    function = tool[<span class="st">"function"</span>]
+    <span class="kw">if</span> argument is <span class="kw">None</span>:
+        <span class="kw">return</span> function()
+    <span class="kw">return</span> function(argument)
+
+
+<span class="kw">def</span> <span class="fn">list_tools</span>():
+    <span class="kw">return</span> {name: tool[<span class="st">"description"</span>] <span class="kw">for</span> name, tool in TOOLS.items()}</pre>
+        <p style="color:var(--text-dim); font-size:.9rem;">This is a clean <strong>registry pattern</strong>: each tool is just an entry in the <code>TOOLS</code> dict pointing at a function and a human-readable description. Adding a new tool later means writing one function in its own file and adding one line to <code>TOOLS</code> — <code>run_tool()</code> and the rest of <code>ai.py</code> never need to change. The relative imports (<code>from .time_tool import ...</code>) confirm this lives inside a <code>tools/</code> package, separate from the standalone <code>tools.py</code> shown earlier.</p>
+      </div>
+    </section>
+
+    <!-- 8. QUIZ -->
+    <section id="sec-quiz">
+      <h2><span class="chip">08</span> Interactive Quiz</h2>
+      <p class="lede">Test your understanding of Pratiksha AI's real pipeline before presenting.</p>
+
+      <div id="quiz-container"></div>
+
+      <div class="quiz-summary" id="quiz-summary" style="display:none;">
+        <div class="score" id="quiz-score">0 / 0</div>
+        <div id="quiz-msg" style="color:var(--text-dim); margin-bottom:16px;"></div>
+        <button class="btn" onclick="resetQuiz()">Retry Quiz</button>
+      </div>
+    </section>
+
+    <!-- 9. RUN -->
+    <section id="sec-run">
+      <h2><span class="chip">09</span> How to Run Pratiksha AI</h2>
+      <p class="lede">Everything below runs locally — no signup, no API key, no cost.</p>
+
+      <div class="step">
+        <div class="marker">1</div>
+        <div class="content">
+          <h4>Install Ollama and Pull Llama 3.2</h4>
+          <pre>ollama pull llama3.2</pre>
+          <p>This matches the <code>MODEL = "llama3.2"</code> constant used in <code>ai.py</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">2</div>
+        <div class="content">
+          <h4>Make Sure the Ollama Server Is Running</h4>
+          <p>Ollama typically runs automatically after installation, serving at <code>http://localhost:11434</code> — the exact <code>OLLAMA_URL</code> the project calls.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">3</div>
+        <div class="content">
+          <h4>Install Python Dependencies</h4>
+          <pre>pip install customtkinter requests pillow</pre>
+          <p>Based on the imports actually used: <code>customtkinter</code> (GUI), <code>requests</code> (HTTP to Ollama), and <code>PIL</code>/<code>Pillow</code> (loading the logo image in <code>app.py</code>).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="marker">4</div>
+        <div class="content">
+          <h4>Run the App</h4>
+          <pre>python app.py</pre>
+          <p>This opens the Pratiksha AI window directly — <strong>not</strong> a terminal chat loop, since the whole interface is a CustomTkinter GUI.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <strong>Demo tip:</strong> Show the <code>knowledge/</code> folder and <code>brain_memory.json</code> before your demo, ask something related to a knowledge file, then ask something that uses stored profile info — it visibly proves the memory and knowledge features are real, not just decoration.
+      </div>
+    </section>
+
+    <footer>
+      Built as an interactive learning notebook for the <strong>Pratiksha AI</strong> project — open and present <code>interactive-notebook.html</code> directly in any browser. No build step, no server required.
+    </footer>
+  </main>
+</div>
+
+<script>
+const sections = Array.from(document.querySelectorAll('main section'));
+const navLinks = Array.from(document.querySelectorAll('.navlink'));
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('scroll-progress-text');
+
+function onScroll(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+  progressBar.style.width = pct + '%';
+  progressText.textContent = Math.round(pct) + '% read';
+
+  let currentId = sections[0].id;
+  for(const sec of sections){
+    const rect = sec.getBoundingClientRect();
+    if(rect.top <= 140){ currentId = sec.id; }
+  }
+  navLinks.forEach(a => a.classList.toggle('active', a.dataset.target === currentId));
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+document.querySelectorAll('#code-tabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#code-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+const quizData = [
+  {
+    q: "What is the very first thing get_ai_response() does with the user's text?",
+    options: [
+      "Sends it straight to Ollama",
+      "Calls decide_action() to check if a tool is needed",
+      "Saves it to brain_memory.json",
+      "Searches the knowledge folder"
+    ],
+    correct: 1,
+    explain: "The pipeline starts with decision = decide_action(user_text) to decide whether this needs a tool before anything else happens."
+  },
+  {
+    q: "Where does Pratiksha AI's short-term chat history get saved?",
+    options: ["brain_memory.json", "memory.json (via memory.py)", "knowledge.py", "app.py directly"],
+    correct: 1,
+    explain: "memory.py's save_memory() writes the trimmed message list (max 40 + the system message) to memory.json."
+  },
+  {
+    q: "How are individual conversations uniquely identified in conversations.py?",
+    options: [
+      "By their title text",
+      "By a uuid.uuid4() generated when the conversation is created",
+      "By the current timestamp only",
+      "By an incrementing integer counter"
+    ],
+    correct: 1,
+    explain: "create_conversation() assigns each new chat 'id': str(uuid.uuid4()), guaranteeing a unique ID even if two chats share the same title."
+  },
+  {
+    q: "How does decision.py decide whether the user needs the calculator tool?",
+    options: [
+      "It asks the Llama 3.2 model to classify the request",
+      "It checks if any word from a fixed list (like 'calculate', 'multiply', 'plus') appears in the text",
+      "It tries to run every message through the calculator and catches errors",
+      "It uses a machine learning classifier trained on math questions"
+    ],
+    correct: 1,
+    explain: "decide_action() is plain rule-based keyword matching against a calculator_words list — no AI is involved in this decision step."
+  },
+  {
+    q: "In conversation_search.py, what does clean_text() do to a message before searching it?",
+    options: [
+      "Translates it to English",
+      "Summarizes it with the AI model",
+      "Lowercases it and strips out everything except letters, numbers, and spaces using a regex",
+      "Deletes short words automatically"
+    ],
+    correct: 2,
+    explain: "clean_text() runs re.sub(r\"[^a-z0-9 ]\", \" \", text) after lowercasing, so punctuation can't interfere with word matching."
+  },
+  {
+    q: "Looking at the real brain_memory.json, the 'name' field says 'good how about you'. Why did that happen?",
+    options: [
+      "The AI model invented a fake name",
+      "The user actually typed that as their name on purpose",
+      "remember_user()'s regex loosely matched a reply like 'I'm good, how about you?' and captured the whole phrase after 'I'm'",
+      "brain.py has a bug that always saves the last message as the name"
+    ],
+    correct: 2,
+    explain: "The regex (?:my name is|i'm|i am)\\s+(...) matches any short phrase after 'I'm', not just real names — so a casual reply got misread as a name. A good real example of a rule-based system's limits."
+  },
+  {
+    q: "In tools/Manager.py, how are new tools added to the system?",
+    options: [
+      "By retraining the Llama 3.2 model",
+      "By writing a function and adding one entry to the TOOLS dictionary with a function and description",
+      "By editing decision.py's keyword lists only",
+      "Tools can't be added without rewriting run_tool() entirely"
+    ],
+    correct: 1,
+    explain: "TOOLS maps a tool name to {'function': ..., 'description': ...}; run_tool() just looks up and calls whatever's registered there, so adding a tool doesn't require changing run_tool() itself."
+  },
+  {
+    q: "How does knowledge.py decide which local file is most relevant to a question?",
+    options: [
+      "It uses AI embeddings and vector similarity",
+      "It picks a random .txt file",
+      "It counts how many query words appear in each file's text",
+      "It always returns every file"
+    ],
+    correct: 2,
+    explain: "search_knowledge() gives each file a simple score based on keyword overlap with the query, then returns the top 2 scoring files."
+  },
+  {
+    q: "Why does app.py run the AI call inside a separate threading.Thread instead of directly in send_message()?",
+    options: [
+      "Threading is required by CustomTkinter syntax",
+      "So the GUI window doesn't freeze while waiting for Ollama's response",
+      "To make multiple AI calls happen at once",
+      "Because Ollama requires multithreaded requests"
+    ],
+    correct: 1,
+    explain: "A network call to Ollama can take a few seconds; running it on a background thread keeps the window responsive while a 'Thinking...' label shows."
+  },
+  {
+    q: "Why does tools.py use the ast module for the calculator instead of Python's eval()?",
+    options: [
+      "ast is faster than eval()",
+      "eval() doesn't support math expressions",
+      "ast.parse lets the code only evaluate safe numeric/operator nodes, avoiding arbitrary code execution",
+      "There is no real difference"
+    ],
+    correct: 2,
+    explain: "Using eval() on raw user text is a security risk. Parsing into an AST and only walking recognized Constant/BinOp/UnaryOp nodes keeps the calculator safe."
+  },
+  {
+    q: "What is the difference between memory.json and brain_memory.json in this project?",
+    options: [
+      "They are the exact same file with two names",
+      "memory.json holds the raw recent chat turns; brain_memory.json holds a longer-term user profile (name, goal, preferences)",
+      "brain_memory.json is only used for tools",
+      "memory.json is generated by Ollama, brain_memory.json by Python"
+    ],
+    correct: 1,
+    explain: "memory.py manages short-term conversational history (capped at 40 messages), while brain_memory.json (managed by the uncovered brain.py) stores a persistent profile."
+  }
+];
+
+let currentAnswers = new Array(quizData.length).fill(null);
+
+function renderQuiz(){
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  quizData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-q">Q${qi+1}. ${item.q}</div>
+      <div class="quiz-options" id="opts-${qi}"></div>
+      <div class="quiz-feedback" id="fb-${qi}"></div>
+    `;
+    container.appendChild(card);
+    const optsWrap = card.querySelector(`#opts-${qi}`);
+    item.options.forEach((opt, oi) => {
+      const div = document.createElement('div');
+      div.className = 'quiz-opt';
+      div.textContent = opt;
+      div.addEventListener('click', () => selectAnswer(qi, oi));
+      optsWrap.appendChild(div);
+    });
+  });
+  document.getElementById('quiz-summary').style.display = 'none';
+}
+
+function selectAnswer(qi, oi){
+  if(currentAnswers[qi] !== null) return;
+  currentAnswers[qi] = oi;
+  const optsWrap = document.getElementById(`opts-${qi}`);
+  const opts = optsWrap.querySelectorAll('.quiz-opt');
+  opts.forEach((el, idx) => {
+    el.classList.add('disabled');
+    if(idx === quizData[qi].correct) el.classList.add('correct');
+    else if(idx === oi) el.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.textContent = (oi === quizData[qi].correct ? '✅ Correct! ' : '❌ Not quite. ') + quizData[qi].explain;
+  fb.classList.add('show');
+
+  if(currentAnswers.every(a => a !== null)){
+    showSummary();
+  }
+}
+
+function showSummary(){
+  const correctCount = currentAnswers.filter((a, i) => a === quizData[i].correct).length;
+  const total = quizData.length;
+  document.getElementById('quiz-score').textContent = `${correctCount} / ${total}`;
+  let msg = '';
+  if(correctCount === total) msg = "Perfect score — you're ready to present! 🎉";
+  else if(correctCount >= total * 0.6) msg = "Solid understanding — review the missed ones before presenting.";
+  else msg = "Worth another pass through the sections above before your demo.";
+  document.getElementById('quiz-msg').textContent = msg;
+  document.getElementById('quiz-summary').style.display = 'block';
+}
+
+function resetQuiz(){
+  currentAnswers = new Array(quizData.length).fill(null);
+  renderQuiz();
+  document.getElementById('sec-quiz').scrollIntoView({behavior:'smooth'});
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
